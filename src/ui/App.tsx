@@ -1,77 +1,61 @@
-import { Component, useEffect, type ReactNode } from 'react';
-import type { AppStore } from '../store/appStore';
-import { StoreContext } from './hooks';
-import { SaveWarning } from './parts/Page';
-import { href, useRoute, type Route } from './router';
-import { EditorScreen } from './screens/EditorScreen';
-import { HomeScreen } from './screens/HomeScreen';
-import { PlanScreen } from './screens/PlanScreen';
-import { RecipesScreen } from './screens/RecipesScreen';
-import { RunScreen } from './screens/RunScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
-import { StudioRoute } from './screens/StudioRoute';
-import './styles.css';
+import { useCallback, useEffect, useState } from 'react';
+import { allRuns, deleteRun, saveRun } from '../db';
+import type { Look, Run } from '../types';
+import { ClipScreen } from './ClipScreen';
+import { Home } from './Home';
+import { RecipeScreen } from './RecipeScreen';
+import { RecordScreen } from './RecordScreen';
 
-function Screen({ route }: { route: Route }) {
-  switch (route.name) {
-    case 'home':
-      return <HomeScreen />;
-    case 'plan':
-      return <PlanScreen key={route.id} id={route.id} />;
-    case 'run':
-      return <RunScreen key={route.id} id={route.id} />;
-    case 'studio':
-      return <StudioRoute key={route.id} runId={route.id} />;
-    case 'recipes':
-      return <RecipesScreen />;
-    case 'edit':
-      return <EditorScreen key={route.id} id={route.id} />;
-    case 'settings':
-      return <SettingsScreen />;
-  }
+export const go = (path: string) => { location.hash = path; };
+
+export interface Shared {
+  runs: Run[];
+  save: (run: Run) => Promise<void>;
+  remove: (run: Run) => Promise<void>;
+  look: Look;
+  setLook: (look: Look) => void;
 }
 
-/** The clock lives in storage, so after a crash the way back is always a reload. */
-class CrashScreen extends Component<{ children: ReactNode }, { crashed: boolean }> {
-  override state = { crashed: false };
-  static getDerivedStateFromError() {
-    return { crashed: true };
-  }
-  override render() {
-    if (!this.state.crashed) return this.props.children;
-    return (
-      <div className="page">
-        <h1>Something broke on this screen</h1>
-        <p className="lead">Your runs are saved, and a run in progress is still on the clock.</p>
-        <div className="actions">
-          <button type="button" className="btn primary" onClick={() => location.reload()}>
-            Reload
-          </button>
-          <a className="btn" href={href({ name: 'home' })} onClick={() => this.setState({ crashed: false })}>
-            Back to the start
-          </a>
-        </div>
-      </div>
-    );
-  }
-}
+export function App() {
+  const [path, setPath] = useState(location.hash.slice(1));
+  const [runs, setRuns] = useState<Run[] | null>(null);
+  const [problem, setProblem] = useState('');
+  const [look, setLookState] = useState<Look>(localStorage.getItem('look') === 'hype' ? 'hype' : 'splits');
 
-function Routed() {
-  const route = useRoute();
-  const place = href(route);
   useEffect(() => {
-    window.scrollTo(0, 0); // Returns a promise in newer Chrome, which must not become the cleanup.
-  }, [place]);
-  return <Screen route={route} />;
+    const onHash = () => { setPath(location.hash.slice(1)); scrollTo(0, 0); };
+    addEventListener('hashchange', onHash);
+    allRuns().then(setRuns, () => setProblem('Chrome won’t open its storage, so nothing can be saved. Use a normal window (not a private one) and reload.'));
+    return () => removeEventListener('hashchange', onHash);
+  }, []);
+
+  const save = useCallback(async (run: Run) => {
+    setRuns((all) => [...(all ?? []).filter((r) => r.id !== run.id), run]);
+    await saveRun(run);
+  }, []);
+  const remove = useCallback(async (run: Run) => {
+    await deleteRun(run.id);
+    setRuns((all) => (all ?? []).filter((r) => r.id !== run.id));
+  }, []);
+  const setLook = useCallback((next: Look) => { localStorage.setItem('look', next); setLookState(next); }, []);
+
+  if (problem) return <main><p className="problem">{problem}</p></main>;
+  if (!runs) return null;
+  const shared: Shared = { runs, save, remove, look, setLook };
+  const [, page, id = '', seed] = path.split('/');
+  const run = runs.find((r) => r.id === id);
+  if (page === 'recipe') return <RecipeScreen key={path} id={id} seed={seed} {...shared} />;
+  if (page === 'record' && run) return <RecordScreen key={id} run={run} {...shared} />;
+  if (page === 'clip' && run) return <ClipScreen key={id} run={run} {...shared} />;
+  return <Home {...shared} />;
 }
 
-export function App({ store }: { store: AppStore }) {
+export function LookToggle({ look, setLook, disabled }: Pick<Shared, 'look' | 'setLook'> & { disabled?: boolean }) {
   return (
-    <StoreContext value={store}>
-      <CrashScreen>
-        <Routed />
-        <SaveWarning />
-      </CrashScreen>
-    </StoreContext>
+    <div className="toggle" role="group" aria-label="Overlay">
+      {([['splits', 'Splits'], ['hype', 'So over / so back']] as const).map(([id, name]) => (
+        <button key={id} type="button" aria-pressed={look === id} disabled={disabled} onClick={(e) => { setLook(id); e.currentTarget.blur(); }}>{name}</button>
+      ))}
+    </div>
   );
 }
