@@ -8,6 +8,13 @@ import { RecordScreen } from './RecordScreen';
 
 export const go = (path: string) => { location.hash = path; };
 
+/** Record saves a run before its clock starts, so a reload keeps it. Left without starting, it has no footage and shows up nowhere. */
+async function dropUnstarted() {
+  for (const run of await allRuns()) {
+    if (run.startedAt === null && location.hash !== `#/record/${run.id}`) await deleteRun(run.id);
+  }
+}
+
 export interface Shared {
   runs: Run[];
   save: (run: Run) => Promise<void>;
@@ -23,9 +30,11 @@ export function App() {
   const [look, setLookState] = useState<Look>(localStorage.getItem('look') === 'hype' ? 'hype' : 'splits');
 
   useEffect(() => {
-    const onHash = () => { setPath(location.hash.slice(1)); scrollTo(0, 0); };
+    const tidy = () => void dropUnstarted().catch(() => {}); // Tries again on the next page.
+    const onHash = () => { setPath(location.hash.slice(1)); scrollTo(0, 0); tidy(); };
     addEventListener('hashchange', onHash);
     allRuns().then(setRuns, () => setProblem('Chrome won’t open its storage, so nothing can be saved. Use a normal window (not a private one) and reload.'));
+    tidy();
     return () => removeEventListener('hashchange', onHash);
   }, []);
 

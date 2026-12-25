@@ -45,9 +45,24 @@ try {
   assert(steps.length > 0, 'The recipe has no splits.');
   say(`Picked ${title}, ${steps.length} splits`);
 
-  await page.getByRole('button', { name: 'Record' }).click();
-  // Start stays off until the camera is live.
-  await page.locator('button:enabled', { hasText: 'Start' }).waitFor();
+  const record = page.getByRole('button', { name: 'Record' });
+  const start = page.locator('button:enabled', { hasText: 'Start' }); // Off until the camera is live.
+  const savedRuns = async (count) => {
+    for (let i = 0; i < 20 && (await page.evaluate(readSaved)).runs.length !== count; i++) await page.waitForTimeout(100);
+    assert.equal((await page.evaluate(readSaved)).runs.length, count, `Expected ${count} saved runs.`);
+  };
+  await record.click();
+  await start.waitFor();
+  await page.reload();
+  await start.waitFor();
+  await savedRuns(1);
+  await page.goBack();
+  await record.waitFor();
+  await savedRuns(0);
+  say('A run that never started survives a reload, and is gone after Back');
+
+  await record.click();
+  await start.waitFor();
   await page.keyboard.press('Space');
   say('Camera on, clock started');
 
@@ -105,6 +120,14 @@ try {
   await page.locator('.runs a', { hasText: title }).waitFor();
   assert.deepEqual((await page.evaluate(readSaved)).runs, saved.runs, 'The reload changed the saved run.');
   say('Reloaded, the run is still there');
+
+  await page.goBack(); // To the clip.
+  await page.getByRole('heading', { name: heading, exact: true }).waitFor();
+  await page.goBack();
+  await record.waitFor({ timeout: 5000 });
+  await page.waitForTimeout(1000); // Long enough to be bounced back to the clip.
+  assert(await record.isVisible(), 'Back from the clip did not stay on the recipe.');
+  say('Back from the clip goes to the recipe');
 
   assert(!errors.length, 'The page threw errors, see above.');
   if (missing.length) {
