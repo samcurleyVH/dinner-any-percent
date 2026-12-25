@@ -1,29 +1,29 @@
-# Dinner Speedrun
+# dinner any%
 
-Roll a random dinner, cook it against the clock, and turn the timelapse into a speedrun-style video. Everything stays on this Mac.
+Pick a dinner, buy the groceries, record it, get a one-minute cursed speedrun clip for Twitter.
 
-## Start
+![The two overlays: a plain split timer, and one where the whole screen reacts to every split](docs/looks.png)
 
+(Cartoon stand-in kitchen. Yours will be worse.)
+
+    npm install
     npm run dev
 
-Then open http://localhost:5199 in Chrome. Always use that exact address, because saved runs belong to it.
+Open http://localhost:5199 in Chrome. Always that exact address, because runs are saved under it.
 
-## Make a video
+1. Pick a recipe or hit Random recipe. Copy the grocery list.
+2. Record. Space starts the clock and hits each split, U undoes.
+3. After the last split, show the plate to the camera for 6 seconds. The clip makes itself.
+4. Toggle the overlay (Splits / So over, so back), Save clip, copy a tweet.
 
-1. Roll a dinner, get the ingredients, confirm any safety temperature.
-2. Start filming with the laptop screen in the shot, then start the run. The screen turns green at the start and pink at the finish; keep filming until the pink has shown.
-3. Tap the big button or press space at each split. `U` undoes. At a temperature check, Enter passes and space means "Not yet".
-4. On the results page choose Edit video, pick the timelapse, check the two marks, and export. The video goes to Downloads.
+The app saves two small pictures a second while you cook, so a crash or reload loses nothing: reopen the run from the home page.
 
-Runs live in Chrome's storage. Use Settings to back them up to a file.
+- `src/recipes` 24 dinners. Target times are estimates that nobody has cooked yet.
+- `src/run.ts` timer, splits, PBs. `src/clip` the two looks, sound, and video export.
+- `src/ui` the four screens and the camera. `src/db.ts` storage in Chrome.
 
-## Code
+## The ones that lost
 
-- `src/core` timing, comparisons, video sync. `types.ts` is the shared contract.
-- `src/recipes` the 24 dinners, seeds, templates, safety checks.
-- `src/overlay` the overlay, used by both the preview and the export.
-- `src/ui`, `src/store` screens and storage.
-- `src/studio` video import, line-up, preview, export.
-- `research` the findings behind the design.
+Fake screenshots from picking the overlay. Numbers 1 and 11 won and are in the app. The rest are not.
 
-`npm test` runs the tests. Target times are estimates that nobody has cooked yet.
+![Mockups of all 12 overlay ideas, from a 2011 streamer layout to a spreadsheet](docs/all-12-looks.jpg)
