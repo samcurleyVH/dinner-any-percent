@@ -1,5 +1,5 @@
-import { clock, finalMs, signed, viewAt } from '../run';
-import type { Run } from '../types';
+import { clock, finalMs, signed, viewAt } from '../core/run';
+import type { Run } from '../core/types';
 
 export function tweets(run: Run, all: readonly Run[]): string[] {
   const ms = finalMs(run)!, v = viewAt(run, all, ms), time = clock(ms), dish = run.recipe.title.toLowerCase();

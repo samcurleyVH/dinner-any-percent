@@ -28,6 +28,7 @@ If you changed something you can see or hear, also run `npm run dev`, look at it
 
 ## Where things go
 
+- Logic that needs no browser: `src/core/`. Storage and devices: `src/integrations/`.
 - Product rules that are true today: `docs/decisions.md`. Replace old ones, don't keep a history.
 - A plan that spans several PRs: `docs/plans/<name>.md`. The last PR deletes it.
 - Bugs, ideas and cleanup: GitHub Issues. No TODO files.

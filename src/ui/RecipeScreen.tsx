@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { getRecipe, recipeForSeed, rollSeed } from '../recipes/library';
-import { createRun } from '../run';
+import { getRecipe, recipeForSeed, rollSeed } from '../core/recipes/library';
+import { createRun } from '../core/run';
 import { go, type Shared } from './App';
 
 export function RecipeScreen({ id, seed, runs, save }: Shared & { id: string; seed?: string }) {

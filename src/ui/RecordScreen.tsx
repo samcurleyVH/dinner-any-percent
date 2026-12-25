@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CRUNCH, crunch, drawLook, H, W } from '../clip/looks';
-import { saveFrame } from '../db';
-import { elapsedMs, isFinished, split, undo, viewAt } from '../run';
-import type { Run } from '../types';
+import { saveFrame } from '../integrations/db';
+import { elapsedMs, isFinished, split, undo, viewAt } from '../core/run';
+import type { Run } from '../core/types';
 import { go, LookToggle, type Shared } from './App';
-import { snap, steadyTimer, useCamera } from './camera';
+import { snap, steadyTimer, useCamera } from '../integrations/camera';
 
 const SNAP_MS = 500;
 /** Keeps filming after the last split, so the clip can end on the plate. */
