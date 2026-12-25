@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>loading</title>
+    <style>
+      body { margin: 0; background: #444; color: #fff; font: 14px system-ui, sans-serif; }
+      canvas { display: block; }
+      body.gallery { padding: 16px; }
+      section { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+      h2 { width: 100%; margin: 0; }
+      figure { margin: 0; }
+      pre { font-size: 16px; padding: 16px; }
+    </style>
+  </head>
+  <body>
+    <!--
+      No query: every fixture in every layout.
+      ?layout=wide              only that layout
+      ?layout=wide&fixture=x    one canvas, no margins, for screenshots
+      &width=390                display width (default: a readable gallery size, or 1:1 for one canvas)
+      &card                     finished vertical runs with the opt-in final card
+      &bg=bright                pale background, the worst case for contrast
+      ?check                    determinism, canvas state and worker checks, printed as text
+    -->
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>
