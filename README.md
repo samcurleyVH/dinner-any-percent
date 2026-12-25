@@ -16,6 +16,8 @@ Open http://localhost:5199 in Chrome. Always that exact address, because runs ar
 3. After the last split, show the plate to the camera for 6 seconds. The clip makes itself.
 4. Toggle the overlay (Splits / So over, so back), Save clip, copy a tweet.
 
+`npm run smoke` cooks a fake dinner in a hidden Chrome and checks that the run and the clip come out. Your saved runs are left alone.
+
 The app saves two small pictures a second while you cook, so a crash or reload loses nothing: reopen the run from the home page.
 
 - `src/core/recipes` 24 dinners. Target times are estimates that nobody has cooked yet.
