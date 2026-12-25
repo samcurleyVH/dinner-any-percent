@@ -99,7 +99,8 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
       const left = end - Date.now();
       setPlateLeft(Math.max(0, Math.ceil(left / 1000)));
       // Leaving would hide the warning and stop the retries.
-      if (left < -300 && !runFailed) go(`/clip/${run.id}`);
+      // Replaces this page, or Back from the clip would land here and bounce forward again.
+      if (left < -300 && !runFailed) location.replace(`#/clip/${run.id}`);
     };
     tick();
     const timer = setInterval(tick, 200);
