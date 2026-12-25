@@ -27,12 +27,6 @@
       "Bash(gh pr edit *)",
       "Bash(gh issue list *)",
       "Bash(gh issue view *)"
-    ],
-    "ask": [
-      "Bash(rm -r *)",
-      "Bash(rm -rf *)",
-      "Bash(rm -fr *)",
-      "Bash(gh issue create *)"
     ]
   }
 }
