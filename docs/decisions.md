@@ -17,6 +17,7 @@ Rules that are true right now. When one changes, replace it.
 
 ## Recipes and seeds
 
+- Recipes ship with the repo. You download it and it gives you a dinner. There is no adding or customizing recipes in the app for now.
 - The same seed always rolls the same dinner, as long as the recipe list stays the same. Adding, removing or reordering recipes changes what old seeds roll.
 - Steps are things you can finish and split on. No thermometer or hand-washing steps.
 
