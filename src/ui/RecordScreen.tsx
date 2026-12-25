@@ -7,6 +7,7 @@ import { go, LookToggle, type Shared } from './App';
 import { snap, steadyTimer, useCamera } from '../integrations/camera';
 
 const SNAP_MS = 500;
+const SAVE_AGAIN_MS = 2000;
 /** Keeps filming after the last split, so the clip can end on the plate. */
 const PLATE_MS = 6000;
 
@@ -19,7 +20,9 @@ const PROBLEMS = {
 
 export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: Shared & { run: Run }) {
   const [run, setRun] = useState(saved);
-  const [saveFailed, setSaveFailed] = useState(false);
+  // Kept apart, so a picture that saves can't hide a split that didn't.
+  const [runFailed, setRunFailed] = useState(false);
+  const [footageFailed, setFootageFailed] = useState(false);
   const [plateLeft, setPlateLeft] = useState<number | null>(null);
   const camera = useCamera();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -28,12 +31,19 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
   now.current = { run, runs, look };
   const started = run.startedAt !== null, finished = isFinished(run);
 
+  const store = useCallback((next: Run) => void save(next).then(() => setRunFailed(false), () => setRunFailed(true)), [save]);
   const change = useCallback((next: Run) => {
     if (next === now.current.run) return;
     now.current.run = next;
     setRun(next);
-    save(next).then(() => setSaveFailed(false), () => setSaveFailed(true));
-  }, [save]);
+    store(next);
+  }, [store]);
+
+  useEffect(() => {
+    if (!runFailed) return;
+    const timer = setInterval(() => store(now.current.run), SAVE_AGAIN_MS);
+    return () => clearInterval(timer);
+  }, [runFailed, store]);
 
   const live = camera.state === 'live';
   const hit = useCallback(() => {
@@ -76,8 +86,8 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
       if (busy || over > PLATE_MS) return;
       busy = true;
       snap(camera.video.current)
-        .then((jpeg) => jpeg && saveFrame(run.id, ms, jpeg))
-        .then(() => setSaveFailed(false), () => setSaveFailed(true))
+        .then((jpeg) => jpeg && saveFrame(run.id, ms, jpeg).then(() => setFootageFailed(false)))
+        .catch(() => setFootageFailed(true))
         .finally(() => { busy = false; });
     });
   }, [started, camera.video]);
@@ -88,12 +98,13 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
     const tick = () => {
       const left = end - Date.now();
       setPlateLeft(Math.max(0, Math.ceil(left / 1000)));
-      if (left < -300) go(`/clip/${run.id}`);
+      // Leaving would hide the warning and stop the retries.
+      if (left < -300 && !runFailed) go(`/clip/${run.id}`);
     };
     tick();
     const timer = setInterval(tick, 200);
     return () => clearInterval(timer);
-  }, [finished, run]);
+  }, [finished, run, runFailed]);
 
   // Keeps the Mac's screen on. Chrome lets go of it whenever the tab is hidden.
   useEffect(() => {
@@ -114,7 +125,7 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
     <main className="record">
       <canvas ref={canvas} width={W} height={H} />
       {camera.state !== 'live' && <p className="problem">{PROBLEMS[camera.state]}{camera.state === 'blocked' && <button type="button" onClick={camera.retry}>Try again</button>}</p>}
-      {saveFailed && <p className="problem">Footage isn’t saving. The Mac is probably out of space, so free some up now.</p>}
+      {(runFailed || footageFailed) && <p className="problem">{runFailed ? 'Your splits aren’t saving. Don’t close or reload this page.' : 'Footage isn’t saving.'} The Mac is probably out of space, so free some up now.</p>}
       <section className="now">
         {finished ? <p className="how">Show the plate to the camera! {plateLeft}</p>
           : !started ? <p className="how">Point the camera at the kitchen, then hit start.</p>
