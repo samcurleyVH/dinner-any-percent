@@ -51,10 +51,20 @@ try {
   await page.keyboard.press('Space');
   say('Camera on, clock started');
 
-  for (const step of steps) {
+  for (const [i, step] of steps.entries()) {
+    if (i === 1) await page.evaluate(breakRunSaves);
     await page.locator('.how', { hasText: step }).waitFor({ timeout: 5000 });
     await page.waitForTimeout(800); // The app ignores splits closer than 700 ms.
     await page.getByRole('button', { name: /^(Split|Finish) space/ }).click();
+    if (i !== 1) continue;
+    const warning = page.getByText('Your splits aren’t saving');
+    await warning.waitFor({ timeout: 5000 });
+    await page.waitForTimeout(1500); // Long enough for a few pictures to save.
+    assert(await warning.isVisible(), 'A saved picture hid the warning about an unsaved split.');
+    await page.evaluate(() => window.fixRunSaves());
+    await warning.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal((await page.evaluate(readSaved)).runs[0].splits.length, 2, 'The split was not saved again.');
+    say('A split that could not save kept its warning, then saved by itself');
   }
   await page.getByText('Show the plate').waitFor({ timeout: 5000 });
   say('Every split hit, filming the plate');
@@ -121,6 +131,16 @@ async function readSaved() {
   db.close();
   const last = pictures.length ? await createImageBitmap(pictures.at(-1)) : null;
   return { runs, frames: pictures.length, size: last && [last.width, last.height] };
+}
+
+/** Like a full disk, but only for runs. Pictures keep saving. */
+function breakRunSaves() {
+  const { put } = IDBObjectStore.prototype;
+  IDBObjectStore.prototype.put = function (...args) {
+    if (this.name === 'runs') throw new DOMException('Full', 'QuotaExceededError');
+    return put.apply(this, args);
+  };
+  window.fixRunSaves = () => { IDBObjectStore.prototype.put = put; };
 }
 
 async function missingEncoders() {
