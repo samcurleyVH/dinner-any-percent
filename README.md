@@ -21,3 +21,9 @@ The app saves two small pictures a second while you cook, so a crash or reload l
 - `src/recipes` 24 dinners. Target times are estimates that nobody has cooked yet.
 - `src/run.ts` timer, splits, PBs. `src/clip` the two looks, sound, and video export.
 - `src/ui` the four screens and the camera. `src/db.ts` storage in Chrome.
+
+## The ones that lost
+
+Fake screenshots from picking the overlay. Numbers 1 and 11 won and are in the app. The rest are not.
+
+![Mockups of all 12 overlay ideas, from a 2011 streamer layout to a spreadsheet](docs/all-12-looks.jpg)
