@@ -1,5 +1,5 @@
-import { RECIPES, recipeForSeed, rollSeed } from '../recipes/library';
-import { clock, finalMs, isFinished } from '../run';
+import { RECIPES, recipeForSeed, rollSeed } from '../core/recipes/library';
+import { clock, finalMs, isFinished } from '../core/run';
 import { go, type Shared } from './App';
 
 export function Home({ runs, remove }: Shared) {

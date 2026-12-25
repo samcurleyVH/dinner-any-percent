@@ -6,8 +6,9 @@ Read `ARCHITECTURE.md` for how it fits together and `docs/decisions.md` for the 
 
     npm ci
     npm run check    # lint, tests (0 skipped), types, build
+    npm run smoke    # cooks a fake dinner in a real Chrome
 
-CI runs the same command on every PR.
+CI runs `check` on every PR. `smoke` is local only. If it exits 2, that Chrome can't make the clip (seen with Chromium on Linux), so say in the PR that the export was not checked.
 
 If you changed something you can see or hear, also run `npm run dev`, look at it in Chrome, and say what you checked.
 
@@ -28,6 +29,7 @@ If you changed something you can see or hear, also run `npm run dev`, look at it
 
 ## Where things go
 
+- Logic that needs no browser: `src/core/`. Storage and devices: `src/integrations/`.
 - Product rules that are true today: `docs/decisions.md`. Replace old ones, don't keep a history.
 - A plan that spans several PRs: `docs/plans/<name>.md`. The last PR deletes it.
 - Bugs, ideas and cleanup: GitHub Issues. No TODO files.

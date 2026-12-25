@@ -1,35 +1,15 @@
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output } from 'mediabunny';
-import { frameTimes, readFrame } from '../db';
-import { RECIPES } from '../recipes/library';
-import { finalMs, viewAt } from '../run';
-import type { Look, Run } from '../types';
-import { CRUNCH, drawEnding, drawIntro, drawLook, fry, H, INTRO_S, W, type Picture } from './looks';
+import { frameBefore, INTRO_S, timing } from '../core/clip-timing';
+import { RECIPES } from '../core/recipes/library';
+import { finalMs, viewAt } from '../core/run';
+import type { Look, Run } from '../core/types';
+import { frameTimes, readFrame } from '../integrations/db';
+import { CRUNCH, drawEnding, drawIntro, drawLook, fry, H, W, type Picture } from './looks';
 import { makeSound, RATE } from './sound';
 
 /** Choppy on purpose. Every picture is written twice, because sites expect a normal frame rate. */
 const FPS = 12;
-const ENDING_S = 6;
-const CLIP_S = 60;
 const FLASH_S = 2.2;
-
-export interface Timing { runS: number; totalS: number; speed: number }
-
-/** One minute in all, unless the whole run was shorter than that. */
-export function timing(final: number): Timing {
-  const runS = Math.min(CLIP_S - INTRO_S - ENDING_S, final / 1000);
-  return { runS, totalS: INTRO_S + runS + ENDING_S, speed: final / 1000 / runS };
-}
-
-/** The newest picture taken by then, or the first one there is. */
-export function frameBefore(times: readonly number[], ms: number): number | null {
-  let lo = 0, hi = times.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (times[mid]! <= ms) lo = mid + 1;
-    else hi = mid;
-  }
-  return times[Math.max(0, lo - 1)] ?? null;
-}
 
 export async function renderClip(run: Run, all: readonly Run[], look: Look, onProgress: (share: number) => void, signal: AbortSignal): Promise<Blob> {
   const final = finalMs(run);

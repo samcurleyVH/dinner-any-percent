@@ -1,4 +1,4 @@
-import type { Run } from './types';
+import type { Run } from '../core/types';
 
 /** Runs, and one small JPEG per camera tick. Written as they happen, so a crash loses half a second. */
 let opening: Promise<IDBDatabase> | null = null;
