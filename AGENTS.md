@@ -5,8 +5,9 @@ Read `ARCHITECTURE.md` for how it fits together and `docs/decisions.md` for the 
 ## Prove it before opening a PR
 
     npm ci
-    npm test         # 0 skipped
-    npm run build    # types, then the bundle
+    npm run check    # lint, tests (0 skipped), types, build
+
+CI runs the same command on every PR.
 
 If you changed something you can see or hear, also run `npm run dev`, look at it in Chrome, and say what you checked.
 
@@ -15,7 +16,7 @@ If you changed something you can see or hear, also run `npm run dev`, look at it
 - Never change the port (5199), the IndexedDB name or stores, or the localStorage keys. Saved runs would vanish, and there is no backup.
 - Never edit what is inside a saved run. Old runs must keep opening after any change.
 - A PR is either a refactor or a behavior change, never both.
-- Never skip or weaken a test to get to green.
+- Never skip or weaken a test to get to green. Turning off a lint rule takes a one-line reason.
 - This repo is public. No secrets, no personal details, no links to private repos.
 
 ## Branches and PRs

@@ -25,6 +25,7 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
   const canvas = useRef<HTMLCanvasElement>(null);
   // The timers below outlive renders, so they read the newest values from here.
   const now = useRef({ run, runs, look });
+  // eslint-disable-next-line react/refs -- set in an effect, a timer could read an old run first
   now.current = { run, runs, look };
   const started = run.startedAt !== null, finished = isFinished(run);
 
@@ -83,6 +84,7 @@ export function RecordScreen({ run: saved, runs, save, remove, look, setLook }: 
   }, [started, camera.video]);
 
   useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect -- undoing the last split clears the countdown
     if (!finished) return setPlateLeft(null);
     const end = run.startedAt! + run.splits.at(-1)! + PLATE_MS;
     const tick = () => {
