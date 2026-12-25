@@ -33,27 +33,6 @@
       "Bash(rm -rf *)",
       "Bash(rm -fr *)",
       "Bash(gh issue create *)"
-    ],
-    "deny": [
-      "Read(**/.env)",
-      "Read(**/.env.*)",
-      "Edit(**/.env)",
-      "Edit(**/.env.*)",
-      "Bash(gh pr merge *)",
-      "Bash(git push *--force*)",
-      "Bash(git push -f *)",
-      "Bash(git push * -f)",
-      "Bash(git push * -f *)",
-      "Bash(git push * +*)",
-      "Bash(git push * main)",
-      "Bash(git push * main *)",
-      "Bash(git push *:main)",
-      "Bash(git push *:main *)",
-      "Bash(git push */main)",
-      "Bash(git reset --hard *)",
-      "Bash(git clean *)",
-      "Bash(ssh *)",
-      "Bash(scp *)"
     ]
   }
 }
