@@ -1,5 +1,5 @@
-import { clock, signed, type Tone, type View } from '../run';
-import type { Look } from '../types';
+import { clock, signed, type Tone, type View } from '../core/run';
+import type { Look } from '../core/types';
 
 export const W = 1280;
 export const H = 720;
@@ -115,8 +115,6 @@ export function drawLook(g: Ctx, { look, view, picture, t, flashMs }: LookInput)
   if (look === 'splits') splitsLook(g, view, picture);
   else hypeLook(g, view, picture, t, view.sinceSplit < flashMs);
 }
-
-export const INTRO_S = 3;
 
 /** The slot machine at the start. A hand-picked dinner skips the rolling. */
 export function drawIntro(g: Ctx, v: View, names: string[], t: number) {

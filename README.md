@@ -18,9 +18,9 @@ Open http://localhost:5199 in Chrome. Always that exact address, because runs ar
 
 The app saves two small pictures a second while you cook, so a crash or reload loses nothing: reopen the run from the home page.
 
-- `src/recipes` 24 dinners. Target times are estimates that nobody has cooked yet.
-- `src/run.ts` timer, splits, PBs. `src/clip` the two looks, sound, and video export.
-- `src/ui` the four screens and the camera. `src/db.ts` storage in Chrome.
+- `src/core/recipes` 24 dinners. Target times are estimates that nobody has cooked yet.
+- `src/core/run.ts` timer, splits, PBs. `src/clip` the two looks, sound, and video export.
+- `src/ui` the four screens. `src/integrations` the camera, and storage in Chrome.
 
 ## The ones that lost
 

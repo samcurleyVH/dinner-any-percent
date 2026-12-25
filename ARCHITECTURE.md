@@ -9,12 +9,13 @@ There is no server, no account, no deploy and no secret. Everything lives in one
 
 | Where | Zone | What it does |
 | --- | --- | --- |
-| `src/run.ts`, `src/types.ts` | 🔴 | The clock, splits, undo, PBs, and `viewAt`: everything on screen at one moment |
-| `src/db.ts` | 🔴 | Reads and writes runs and footage in IndexedDB. It holds the only copy |
-| `src/recipes/` | 🔴 | The 24 dinners, and which seed rolls which dinner |
+| `src/core/` | 🔴 | Pure logic, no I/O. `run.ts`: the clock, splits, undo, PBs, and `viewAt`, everything on screen at one moment. `clip-timing.ts`: how a run fits in a minute. `recipes/`: the 24 dinners, and which seed rolls which |
+| `src/integrations/` | 🔴 | The outside world. `db.ts` holds the only copy of the runs and footage, in IndexedDB. `camera.ts` runs the camera |
 | `src/clip/` | 🟡 | Draws the two looks, makes the sound, exports the MP4 |
-| `src/ui/` | 🟡 | The four screens, the camera, the tweet lines |
+| `src/ui/` | 🟡 | The four screens and the tweet lines |
 | `docs/`, `README.md` | 🟢 | Words and pictures |
+
+`src/core/boundaries.test.ts` fails if anything in `core/` imports from outside it or touches the browser.
 
 ## How a dinner becomes a clip
 

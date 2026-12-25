@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { allRuns, deleteRun, saveRun } from '../db';
-import type { Look, Run } from '../types';
+import { allRuns, deleteRun, saveRun } from '../integrations/db';
+import type { Look, Run } from '../core/types';
 import { ClipScreen } from './ClipScreen';
 import { Home } from './Home';
 import { RecipeScreen } from './RecipeScreen';
