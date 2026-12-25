@@ -55,7 +55,6 @@ export function useCamera() {
   }, [cameraId, tries]);
 
   const choose = useCallback((id: string) => { localStorage.setItem('camera', id); setCameraId(id); }, []);
-  // eslint-disable-next-line react/refs -- setCameras re-renders once the new stream is up, so this catches up
   const current = stream.current?.getVideoTracks()[0]?.getSettings().deviceId ?? cameraId;
   return { video, state, cameras, current, choose, retry: () => setTries((n) => n + 1) };
 }

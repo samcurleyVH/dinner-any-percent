@@ -15,7 +15,6 @@ export function ClipScreen({ run, runs, remove, look, setLook }: Shared & { run:
   useEffect(() => {
     if (url || !isFinished(run)) return;
     const stop = new AbortController();
-    // eslint-disable-next-line react/set-state-in-effect -- a new clip starts its progress over
     setShare(0);
     setProblem('');
     renderClip(run, runs, look, setShare, stop.signal).then(
