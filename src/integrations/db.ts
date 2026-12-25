@@ -1,4 +1,4 @@
-import type { Run } from './types';
+import type { Run } from '../core/types';
 
 /** Runs, and one small JPEG per camera tick. Written as they happen, so a crash loses half a second. */
 let opening: Promise<IDBDatabase> | null = null;
@@ -15,7 +15,7 @@ function open(): Promise<IDBDatabase> {
   }));
 }
 
-async function use<T>(stores: string | string[], mode: IDBTransactionMode, action: (tx: IDBTransaction) => IDBRequest<T> | void): Promise<T> {
+async function transact<T>(stores: string | string[], mode: IDBTransactionMode, action: (tx: IDBTransaction) => IDBRequest<T> | void): Promise<T> {
   const tx = (await open()).transaction(stores, mode);
   const request = action(tx);
   return new Promise((resolve, reject) => {
@@ -26,18 +26,18 @@ async function use<T>(stores: string | string[], mode: IDBTransactionMode, actio
 
 const framesOf = (runId: string) => IDBKeyRange.bound([runId], [runId, []]);
 
-export const allRuns = () => use<Run[]>('runs', 'readonly', (tx) => tx.objectStore('runs').getAll());
-export const saveRun = (run: Run) => use('runs', 'readwrite', (tx) => void tx.objectStore('runs').put(run));
-export const saveFrame = (runId: string, ms: number, jpeg: Blob) => use('frames', 'readwrite', (tx) => void tx.objectStore('frames').put(jpeg, [runId, ms]));
-export const readFrame = (runId: string, ms: number) => use<Blob>('frames', 'readonly', (tx) => tx.objectStore('frames').get([runId, ms]));
+export const allRuns = () => transact<Run[]>('runs', 'readonly', (tx) => tx.objectStore('runs').getAll());
+export const saveRun = (run: Run) => transact('runs', 'readwrite', (tx) => void tx.objectStore('runs').put(run));
+export const saveFrame = (runId: string, ms: number, jpeg: Blob) => transact('frames', 'readwrite', (tx) => void tx.objectStore('frames').put(jpeg, [runId, ms]));
+export const readFrame = (runId: string, ms: number) => transact<Blob>('frames', 'readonly', (tx) => tx.objectStore('frames').get([runId, ms]));
 
 export const deleteRun = (runId: string) =>
-  use(['runs', 'frames'], 'readwrite', (tx) => {
+  transact(['runs', 'frames'], 'readwrite', (tx) => {
     tx.objectStore('runs').delete(runId);
     tx.objectStore('frames').delete(framesOf(runId));
   });
 
 export async function frameTimes(runId: string): Promise<number[]> {
-  const keys = await use<IDBValidKey[]>('frames', 'readonly', (tx) => tx.objectStore('frames').getAllKeys(framesOf(runId)));
+  const keys = await transact<IDBValidKey[]>('frames', 'readonly', (tx) => tx.objectStore('frames').getAllKeys(framesOf(runId)));
   return keys.map((key) => (key as [string, number])[1]);
 }

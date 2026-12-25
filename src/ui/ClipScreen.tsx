@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { renderClip } from '../clip/render';
-import { clock, finalMs, isFinished } from '../run';
-import type { Look, Run } from '../types';
+import { clock, finalMs, isFinished } from '../core/run';
+import type { Look, Run } from '../core/types';
 import { go, LookToggle, type Shared } from './App';
 import { tweets } from './tweets';
 

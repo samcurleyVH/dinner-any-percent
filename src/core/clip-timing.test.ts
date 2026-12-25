@@ -1,6 +1,5 @@
-import { expect, it, vi } from 'vitest';
-vi.stubGlobal('OffscreenCanvas', class { getContext() { return {}; } });
-const { frameBefore, timing } = await import('./render');
+import { expect, it } from 'vitest';
+import { frameBefore, timing } from './clip-timing';
 
 it('packs any dinner into a minute, and never slows a short one down', () => {
   expect(timing(33 * 60_000)).toMatchObject({ totalS: 60, runS: 51 });
